@@ -25,8 +25,7 @@ function stateLabel(task: Task): string | null {
   return `Hecha el ${formatDate(task.completedAt)}`
 }
 
-/** Contenido visual de una tarea (sin contenedor): nombre, insignias, fecha, estado.
- *  Compartido por la lista (TaskItem) y por la tarjeta de la baraja (TaskCard). */
+/** Contenido visual de una tarea (sin contenedor): nombre, insignias, fecha, estado. */
 export function TaskBody({
   task,
   memberName,
@@ -48,10 +47,9 @@ export function TaskBody({
   overdue?: boolean
   // Urgencia calculada (feature 015): la decide groupTasks relativa a hoy
   urgent?: boolean
-  // En la baraja la descripción va en el dorso (volteo), no en la cara frontal
+  // La descripción solo se muestra en la fila expandida (acordeón)
   showDescription?: boolean
-  // Quién creó la tarea: solo en tareas de grupo (no personales). En la baraja
-  // se muestra en el dorso, así que la cara frontal lo deja en false.
+  // Quién creó la tarea: solo en tareas de grupo (no personales).
   showCreator?: boolean
   // Usuario actual, para resaltar lo asignado a mí (feature 012)
   currentUserId?: string | null

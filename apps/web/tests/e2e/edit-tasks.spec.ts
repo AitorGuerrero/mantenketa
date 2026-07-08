@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Aitor Guerrero
 
-import { devices, expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import {
   completeTask,
@@ -152,34 +152,4 @@ test('US3: una tarea completada no ofrece "Editar"; al revertir reaparece', asyn
   await revertTask(page, 'Acabada')
   await expandTask(page, 'Acabada')
   await expect(row(page, 'Acabada').getByRole('button', { name: 'Editar' })).toBeVisible()
-})
-
-test.describe('edición en la baraja (puntero grueso)', () => {
-  let ctx: BrowserContext
-  let page: Page
-
-  test.beforeEach(async ({ browser }) => {
-    ctx = await browser.newContext({ ...devices['Pixel 5'] })
-    page = await ctx.newPage()
-    await page.goto('/')
-  })
-
-  test.afterEach(async () => {
-    await ctx.close()
-  })
-
-  test('US3: "Editar" está en el dorso de la tarjeta y abre la edición', async () => {
-    await createTask(page, 'Uno')
-    await createTask(page, 'Dos')
-
-    // De cara, "Editar" no es accesible; se voltea tocando la tarjeta
-    const card = page.getByRole('list', { name: 'Tarea actual' })
-    await card.getByText('Uno', { exact: true }).click()
-    // En el dorso aparece el enlace Editar
-    await page.getByRole('button', { name: 'Editar' }).click()
-    await page.getByLabel('Nombre', { exact: true }).fill('Uno editada')
-    await page.getByRole('button', { name: 'Guardar' }).click()
-
-    await expect(card).toContainText('Uno editada')
-  })
 })

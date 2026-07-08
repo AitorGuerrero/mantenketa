@@ -9,9 +9,9 @@ import {
   type TransitionEvent as ReactTransitionEvent,
 } from 'react'
 
-import { swipeOutcome } from '../domain/deck'
+import { swipeOutcome } from '../domain/swipe'
 
-// px para confirmar la acción: el mismo umbral que la baraja (feature 004)
+// px para confirmar la acción de deslizamiento
 const SWIPE_THRESHOLD = 80
 // px de margen antes de decidir si el gesto es deslizamiento (horizontal) o
 // scroll (vertical); evita capturar el desplazamiento de la lista
@@ -53,7 +53,7 @@ export interface Swipe {
 }
 
 /**
- * Lleva el gesto de la baraja a una fila de lista: arrastrar en la dirección de
+ * Gesto de deslizamiento sobre una fila de lista: arrastrar en la dirección de
  * la acción más allá del umbral la dispara (derecha = hecha, izquierda =
  * devolver a pendiente), tiñendo la fila gradualmente hacia su color. Reutiliza
  * la decisión pura `swipeOutcome`. Distingue scroll vertical de deslizamiento

@@ -13,9 +13,7 @@ import { groupTasks, type TaskInGroup } from '../domain/grouping'
 import { filterByProject } from '../domain/project'
 import type { Task } from '../domain/task'
 
-import { TaskDeck } from './TaskDeck'
 import { TaskItem } from './TaskItem'
-import { useCoarsePointer } from './useCoarsePointer'
 import { useCurrentUserId } from './useCurrentUserId'
 
 interface GroupSectionProps {
@@ -77,10 +75,7 @@ export function TaskGroups() {
   const tasks = useObservable(() => taskRepository.observeTasks(), [])
   const groups = useObservable(() => observeGroups(), [])
   const projects = useObservable(() => observeProjects(), [])
-  const touch = useCoarsePointer()
   const currentUserId = useCurrentUserId()
-  // El usuario puede forzar la vista de lista en táctil (como en escritorio)
-  const [forceList, setForceList] = useState(false)
   // Filtro "Mis tareas" (feature 012): personales + de grupo asignadas a mí
   const [onlyMine, setOnlyMine] = useState(false)
   // Filtro por proyecto (feature 013): '' ⇒ todos
@@ -165,45 +160,18 @@ export function TaskGroups() {
           </label>
         )}
       </div>
-      {touch && !forceList ? (
-        <TaskDeck
-          ya={ya}
-          memberName={memberName}
-          scopeLabel={scopeLabel}
-          projectName={projectName}
-          currentUserId={currentUserId}
-          onViewAsList={() => {
-            setForceList(true)
-          }}
-        />
-      ) : (
-        <>
-          <GroupSection
-            title="Para hacer ya"
-            items={ya}
-            emptyHint="Nada urgente ahora mismo"
-            memberName={memberName}
-            scopeLabel={scopeLabel}
-            projectName={projectName}
-            label="Tareas para hacer ya"
-            currentUserId={currentUserId}
-            expandedId={expandedId}
-            onToggle={toggleExpand}
-          />
-          {/* En táctil, ofrecer volver a la baraja (en escritorio no hay tarjetas) */}
-          {touch && forceList && (
-            <button
-              type="button"
-              className="view-as-list"
-              onClick={() => {
-                setForceList(false)
-              }}
-            >
-              Ver como tarjetas
-            </button>
-          )}
-        </>
-      )}
+      <GroupSection
+        title="Para hacer ya"
+        items={ya}
+        emptyHint="Nada urgente ahora mismo"
+        memberName={memberName}
+        scopeLabel={scopeLabel}
+        projectName={projectName}
+        label="Tareas para hacer ya"
+        currentUserId={currentUserId}
+        expandedId={expandedId}
+        onToggle={toggleExpand}
+      />
       <GroupSection
         title="Para hacer pronto"
         items={pronto}
