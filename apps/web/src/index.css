@@ -199,114 +199,6 @@ body {
   margin: 0 0 0.6rem;
 }
 
-/* Baraja de tarjetas (feature 004, solo táctil) */
-.task-deck-stack {
-  position: relative;
-  width: min(78vw, 17rem);
-  aspect-ratio: 5 / 7; /* proporción de naipe, en vertical */
-  /* margen inferior holgado: las cartas de detrás asoman hasta ~32px */
-  margin: 0.5rem auto 2.75rem;
-}
-
-.task-card,
-.task-card-peek {
-  position: absolute;
-  inset: 0;
-}
-
-/* Superficie de carta: las dos caras de la activa + las cartas del mazo */
-.task-card-face,
-.task-card-peek {
-  border: 1px solid var(--color-border);
-  border-radius: 0.9rem;
-  background: var(--color-surface);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
-}
-
-/* Contenedor de la carta activa: posiciona y anima el escalado de entrada;
-   la escala vive aquí y el arrastre/vuelo en .task-card (transform anidado). */
-.task-card-slot {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  transform-origin: bottom center;
-}
-
-.task-card-peek {
-  transform-origin: bottom center;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
-  overflow: hidden; /* el contenido no se desborda al estrechar (scaleX) */
-  pointer-events: none; /* solo la tarjeta superior es interactiva */
-  cursor: default;
-  /* contenido centrado como una cara */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 1.25rem;
-  /* posición/opacidad/zIndex se aplican inline según la profundidad */
-}
-
-.task-card {
-  z-index: 10;
-  cursor: grab;
-  user-select: none;
-  transform-origin: bottom center;
-  touch-action: pan-y; /* scroll vertical permitido; el horizontal es el gesto */
-}
-
-/* Volteo 3D: contenedor con dos caras; el rotateY no compite con el
-   translateX del arrastre (van en elementos distintos). */
-.task-card-flip {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition: transform 0.45s ease;
-}
-
-.task-card-flip--back {
-  transform: rotateY(180deg);
-}
-
-.task-card-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 1.25rem;
-  overflow: hidden;
-}
-
-.task-card-back {
-  transform: rotateY(180deg);
-  /* Con comentarios (feature 017) el dorso entero hace scroll desde arriba */
-  justify-content: flex-start;
-  overflow-y: auto;
-}
-
-.task-card-back-text {
-  margin: 0;
-  font-size: 1rem;
-  color: var(--color-text);
-  white-space: pre-wrap;
-}
-
-.task-card-back-text--empty {
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-/* Enlace "Editar" en el dorso de la tarjeta (feature 010) */
-.task-card-edit {
-  align-self: center;
-  margin-top: 0.5rem;
-  font-size: 0.95rem;
-  padding: 0.25rem 0.5rem;
-}
-
 /* ───────────── Comentarios (feature 017) ───────────── */
 .task-item--expandable {
   cursor: pointer;
@@ -326,10 +218,6 @@ body {
   flex-direction: column;
   gap: 0.6rem;
   margin-top: 0.5rem;
-}
-
-.task-card-comments {
-  width: 100%;
 }
 
 .comment-list {
@@ -401,119 +289,6 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-text-muted);
-}
-
-/* Al promocionar a primera posición, la nueva tarjeta entra escalando */
-.task-card--enter {
-  animation: card-promote 0.25s ease-out;
-}
-
-@keyframes card-promote {
-  from {
-    transform: scale(0.93);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-.task-card--settling {
-  transition:
-    transform 0.2s ease-out,
-    opacity 0.2s ease-out;
-}
-
-/* Salida (deslizar o botón): vuela desde la posición actual hasta fuera */
-.task-card--flying {
-  transition:
-    transform 0.32s ease-in,
-    opacity 0.32s ease-in;
-}
-
-/* Vencida: borde rojo en las caras de la activa y en las cartas del mazo */
-.task-card--overdue.task-card-peek,
-.task-card--overdue .task-card-face {
-  border-color: #c0392b;
-}
-
-.task-card-body {
-  gap: 0.4rem;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.task-card-body .task-item {
-  border: none;
-  padding: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-}
-
-.task-card-body .task-name {
-  font-size: 1.3rem;
-}
-
-.task-card-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: min(78vw, 17rem);
-  margin: 0 auto 1rem;
-}
-
-.task-card-actions button {
-  flex: 1;
-  padding: 0.7rem 1rem;
-  border: none;
-  border-radius: 0.5rem;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.task-card-actions .button-secondary {
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-}
-
-/* "Hecha" deshabilitada: la tarea es de otra persona (feature 014) */
-.task-card-actions button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.all-done {
-  font-weight: 600;
-  color: var(--color-primary);
-  text-align: center;
-  padding: 1.5rem 0;
-}
-
-.view-as-list {
-  display: block;
-  margin: 0.75rem auto 0;
-  padding: 0.35rem 0.5rem;
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .task-card--settling,
-  .task-card--flying,
-  .task-card-flip {
-    transition: none;
-  }
-
-  .task-card--enter {
-    animation: none;
-  }
 }
 
 .task-list {
@@ -599,16 +374,6 @@ body {
   white-space: pre-wrap;
 }
 
-/* En la tarjeta de la baraja se recorta a unas líneas (el texto completo está
-   en la lista); en la lista se ve entero. */
-.task-card-body .task-description {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  overflow: hidden;
-}
-
 /* Después de .task-date para ganar en color (misma especificidad) */
 .task-date--overdue {
   color: #c0392b;
@@ -638,12 +403,6 @@ body {
 .task-item--urgent {
   border-color: #b45309;
   background: color-mix(in srgb, #b45309 7%, transparent);
-}
-
-.task-card--urgent .task-card-face,
-.task-card-peek--urgent {
-  border-color: #b45309;
-  box-shadow: 0 0 0 1px #b45309;
 }
 
 /* Recurrencia (feature 009) */
@@ -833,12 +592,6 @@ body {
 .task-creator {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-}
-
-/* En el dorso de la tarjeta se centra bajo la descripción */
-.task-card-back .task-creator {
-  align-self: center;
-  text-align: center;
 }
 
 .task-item--done .task-name {

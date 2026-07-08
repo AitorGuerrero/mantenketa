@@ -97,13 +97,11 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
 })
 
 test('en táctil, deslizar también completa una fila de lista (paridad)', async ({ browser }) => {
-  // En táctil "ya" es baraja; forzamos la lista para deslizar la fila
   const ctx: BrowserContext = await browser.newContext({ ...devices['Pixel 5'] })
   const page: Page = await ctx.newPage()
   await page.goto('/')
 
   await createTask(page, 'Táctil lista')
-  await page.getByRole('button', { name: 'Ver como lista' }).click()
 
   await swipeRow(page, taskRow(yaList(page), 'Táctil lista'), 'right')
 
