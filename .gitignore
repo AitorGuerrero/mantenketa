@@ -28,8 +28,7 @@ cdk.context.json
 .idea/
 .vscode/
 
-# Claude / Spec Kit local state (keep committed:
-#   .claude/skills, .claude/agents, .specify/, CLAUDE.md)
+# Claude local state (keep committed: .claude/skills, .claude/agents, CLAUDE.md)
 .claude/settings.local.json
 .claude/.credentials*
 

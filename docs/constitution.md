@@ -235,7 +235,7 @@ MUST be surfaced at the Constitution Check gate in `plan.md` and resolved
 before implementation starts — not after.
 
 **Amendment procedure**:
-1. Open a PR that modifies `.specify/memory/constitution.md`.
+1. Open a PR that modifies `docs/constitution.md`.
 2. State the rationale (why the principle must change, not just what changes).
 3. Increment `CONSTITUTION_VERSION` per semantic versioning:
    - **MAJOR** — principle removal, redefinition, or backward-incompatible
