@@ -73,6 +73,8 @@ completado, no dos tareas ni un estado ambiguo.
 
 ## Borrados
 
-### SYNC-015 — Los borrados se propagan
+### SYNC-015 — Los borrados se propagan, hasta cierto punto
 Borrar una entidad sincronizada DEBE reflejarse en los demás dispositivos, no
-solo en aquel donde se borró.
+solo en aquel donde se borró. El borrado no prevalece sobre escrituras que no lo
+conocen: un dispositivo que tuviera un cambio pendiente sobre esa entidad PUEDE
+recrearla al enviarlo.
