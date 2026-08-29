@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { buildDailySummary, shouldNotifyNow } from './dailySummary'
+import { buildDailySummary, isDueAt, shouldNotifyNow } from './dailySummary'
 import type { Task } from './task'
 
 const TODAY = '2026-06-28'
@@ -112,5 +112,43 @@ describe('shouldNotifyNow', () => {
   it('NOT-004: hora mal formada → usa 08:00 por defecto', () => {
     expect(shouldNotifyNow(at(7, 30), '', null)).toBe(false)
     expect(shouldNotifyNow(at(8, 30), 'xx:yy', null)).toBe(true)
+  })
+})
+
+describe('isDueAt — a quién le toca el aviso, en su propia zona horaria', () => {
+  // Mismo instante, husos distintos: es lo que el Worker tiene que distinguir.
+  const seisUtcDeJulio = new Date('2026-07-01T06:00:00.000Z')
+
+  it('NOT-005: toca cuando en su zona ya es la hora', () => {
+    // 06:00 UTC son las 08:00 en Madrid (verano)
+    expect(isDueAt(seisUtcDeJulio, '08:00', 'Europe/Madrid', null)).toBe(true)
+  })
+
+  it('NOT-005: en el mismo instante, otro huso todavía no', () => {
+    // 06:00 UTC son las 02:00 en Nueva York
+    expect(isDueAt(seisUtcDeJulio, '08:00', 'America/New_York', null)).toBe(false)
+  })
+
+  it('NOT-005: el horario de verano no descoloca la hora local', () => {
+    // En invierno, esas mismas 06:00 UTC son las 07:00 en Madrid: aún no toca
+    const seisUtcDeEnero = new Date('2026-01-15T06:00:00.000Z')
+    expect(isDueAt(seisUtcDeEnero, '08:00', 'Europe/Madrid', null)).toBe(false)
+    // y a las 07:00 UTC sí
+    expect(isDueAt(new Date('2026-01-15T07:00:00.000Z'), '08:00', 'Europe/Madrid', null)).toBe(
+      true,
+    )
+  })
+
+  it('NOT-006: si ya se avisó ese día en su zona, no vuelve a tocar', () => {
+    expect(isDueAt(seisUtcDeJulio, '08:00', 'Europe/Madrid', '2026-07-01')).toBe(false)
+  })
+
+  it('NOT-006: al día siguiente vuelve a tocar', () => {
+    expect(isDueAt(seisUtcDeJulio, '08:00', 'Europe/Madrid', '2026-06-30')).toBe(true)
+  })
+
+  it('NOT-005: una zona horaria inválida no deja al dispositivo sin aviso', () => {
+    // Peor avisar a una hora rara que no avisar nunca: el fallo es visible.
+    expect(isDueAt(seisUtcDeJulio, '06:00', 'Marte/Olympus', null)).toBe(true)
   })
 })

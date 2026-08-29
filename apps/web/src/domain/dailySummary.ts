@@ -66,9 +66,60 @@ function clockHHMM(d: Date): string {
 }
 
 /**
- * Decide si toca avisar ahora (feature 016): solo si aún no se avisó hoy y la hora
- * local actual ya alcanzó la hora configurada (cota inferior). `now` se inyecta
- * (Date local) para ser determinista. La urgencia/horas se evalúan en local.
+ * Día y hora que marca el reloj de `timeZone` en el instante `now`. Una zona
+ * horaria inválida cae a UTC: preferimos avisar a una hora rara —fallo visible y
+ * corregible— a dejar a un dispositivo sin aviso para siempre.
+ */
+function wallClockIn(now: Date, timeZone: string): { day: string; hhmm: string } {
+  let partes
+  try {
+    partes = new Intl.DateTimeFormat('sv-SE', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(now)
+  } catch {
+    partes = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(now)
+  }
+  // 'sv-SE' formatea como "2026-07-01 08:00": ya es ISO por la cara
+  const [day = '', hhmm = ''] = partes.split(' ')
+  return { day, hhmm }
+}
+
+/**
+ * ¿Le toca el aviso a un dispositivo de zona horaria `timeZone`? Solo si aún no
+ * se avisó ese día **en su zona** (NOT-006) y su reloj ya alcanzó la hora
+ * elegida, que es una cota inferior (NOT-005). Pura: el instante se inyecta.
+ *
+ * La regla vive aquí una sola vez porque la usan los dos lados: el dispositivo
+ * para decidir por sí mismo, y el servidor para decidir a quién despierta.
+ */
+export function isDueAt(
+  now: Date,
+  configuredTime: string,
+  timeZone: string,
+  lastNotifiedDay: string | null,
+): boolean {
+  const { day, hhmm } = wallClockIn(now, timeZone)
+  if (day === lastNotifiedDay) return false
+  return hhmm >= normalizeTime(configuredTime)
+}
+
+/**
+ * Lo mismo, con la zona horaria del propio dispositivo (feature 016). `now` se
+ * inyecta como Date local para ser determinista.
  */
 export function shouldNotifyNow(
   now: Date,
