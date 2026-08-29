@@ -19,26 +19,26 @@ function makeComment(over: Partial<Comment> = {}): Comment {
   }
 }
 
-describe('validateCommentText (FR-001)', () => {
-  it('recorta y acepta texto con contenido', () => {
+describe('validateCommentText', () => {
+  it('TAR-028: recorta y acepta texto con contenido', () => {
     expect(validateCommentText('  hola  ')).toBe('hola')
   })
 
-  it('rechaza vacío', () => {
+  it('TAR-028: rechaza vacío', () => {
     expect(() => validateCommentText('')).toThrow()
   })
 
-  it('rechaza solo espacios', () => {
+  it('TAR-028: rechaza solo espacios', () => {
     expect(() => validateCommentText('   \n ')).toThrow()
   })
 })
 
 describe('isEdited', () => {
-  it('false cuando updatedAt === createdAt', () => {
+  it('TAR-030: false cuando updatedAt === createdAt', () => {
     expect(isEdited(makeComment())).toBe(false)
   })
 
-  it('true cuando updatedAt > createdAt', () => {
+  it('TAR-030: true cuando updatedAt > createdAt', () => {
     expect(isEdited(makeComment({ updatedAt: '2026-06-28T11:00:00.000Z' }))).toBe(true)
   })
 })

@@ -16,27 +16,27 @@ describe('daysBetween', () => {
 describe('overdueText (días o semanas si >7)', () => {
   const today = '2026-06-14'
 
-  it('1 día en singular', () => {
+  it('UI-006: 1 día en singular', () => {
     expect(overdueText('2026-06-13', today)).toBe('Venció hace 1 día')
   })
 
-  it('varios días en plural', () => {
+  it('UI-006: varios días en plural', () => {
     expect(overdueText('2026-06-11', today)).toBe('Venció hace 3 días')
   })
 
-  it('hasta 7 días se cuenta en días', () => {
+  it('UI-006: hasta 7 días se cuenta en días', () => {
     expect(overdueText('2026-06-07', today)).toBe('Venció hace 7 días')
   })
 
-  it('más de 7 días pasa a semanas (1 semana en singular)', () => {
+  it('UI-006: más de 7 días pasa a semanas (1 semana en singular)', () => {
     expect(overdueText('2026-06-06', today)).toBe('Venció hace 1 semana') // 8 días
   })
 
-  it('dos semanas', () => {
+  it('UI-006: dos semanas', () => {
     expect(overdueText('2026-05-31', today)).toBe('Venció hace 2 semanas') // 14 días
   })
 
-  it('redondea hacia abajo a semanas completas', () => {
+  it('UI-006: redondea hacia abajo a semanas completas', () => {
     expect(overdueText('2026-05-30', today)).toBe('Venció hace 2 semanas') // 15 días → 2
   })
 })

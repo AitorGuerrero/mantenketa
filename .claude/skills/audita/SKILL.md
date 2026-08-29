@@ -23,8 +23,17 @@ reporta dominio a dominio.
 
 Por cada dominio, lee su spec entera y el código y los tests que la implementan.
 
-1. **Requisitos sin test** — el ID no aparece en el nombre de ningún test de
-   dominio. Es el hallazgo más barato de encontrar y el más fácil de arreglar.
+1. **Cobertura de cada requisito**, en tres estados que NO se confunden:
+   - **Con ID** — un test de dominio (`src/domain/*.test.ts`) cita el ID en su
+     nombre. Es el estado deseado.
+   - **Cubierto sin ID** — lo ejerce un test e2e (Playwright) o de RLS, que por
+     convención están exentos de citar ID. **No es un hallazgo:** se lista
+     aparte, nombrando el test, y no se pide arreglarlo.
+   - **Sin cobertura** — nadie lo prueba. Este sí es el hallazgo.
+
+   Busca siempre la cobertura fuera de `src/domain` antes de declarar que un
+   requisito no tiene test. Llamar "sin test" a algo que sí está probado llena
+   el informe de ruido y hace que se deje de leer.
 2. **Comportamiento huérfano** — el código hace algo observable que ningún
    requisito describe. Ojo: la implementación interna NO es comportamiento
    huérfano; solo cuenta lo que el usuario puede notar.
@@ -33,8 +42,8 @@ Por cada dominio, lee su spec entera y el código y los tests que la implementan
 
 ## Informe
 
-Ordena por gravedad: incumplidos, luego huérfanos, luego sin test. Por cada
-hallazgo:
+Ordena por gravedad: incumplidos, luego huérfanos, luego sin cobertura. Por
+cada hallazgo:
 
 ```
 [incumplido] SYNC-004 — apps/web/src/sync/outbox.ts:82
@@ -50,8 +59,9 @@ La propuesta es siempre una de estas dos, y hay que mojarse:
 
 Si no puedes determinar cuál, dilo y explica qué información falta.
 
-Termina con un recuento por dominio (requisitos totales, cubiertos por test,
-hallazgos por tipo) para que se vea la evolución entre auditorías.
+Termina con un recuento por dominio para que se vea la evolución entre
+auditorías: requisitos totales, con ID, cubiertos sin ID, sin cobertura,
+incumplidos y huérfanos.
 
 ## Prohibiciones
 

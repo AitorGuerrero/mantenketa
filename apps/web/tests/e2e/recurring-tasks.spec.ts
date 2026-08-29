@@ -17,7 +17,7 @@ import {
 // US1 materializar al completar, US2 ancla fecha prevista (validación),
 // US3 saltar / no repetir más.
 
-test('US1: al completar una recurrente nace la siguiente instancia (FR-006)', async ({
+test('US1: al completar una recurrente nace la siguiente instancia', async ({
   page,
 }) => {
   await page.goto('/')
@@ -39,7 +39,7 @@ test('US1: al completar una recurrente nace la siguiente instancia (FR-006)', as
   await expect(successor).toContainText('cada semana')
 })
 
-test('US2: la recurrencia "en la fecha prevista" exige fecha (FR-002)', async ({
+test('US2: la recurrencia "en la fecha prevista" exige fecha', async ({
   page,
 }) => {
   await page.goto('/')

@@ -18,7 +18,7 @@ test('crear una tarea la muestra inmediatamente y sobrevive a una recarga', asyn
   await expect(page.getByText('Cambiar filtro de la cocina')).toBeVisible()
 })
 
-test('"Para hacer pronto" ordena las futuras por fecha ascendente (FR-004)', async ({
+test('"Para hacer pronto" ordena las futuras por fecha ascendente', async ({
   page,
 }) => {
   await page.goto('/')
@@ -34,7 +34,7 @@ test('"Para hacer pronto" ordena las futuras por fecha ascendente (FR-004)', asy
   await expect(items.nth(2)).toContainText('Tarea tardía')
 })
 
-test('una tarea creada sin conexión aparece igualmente (SC-002)', async ({
+test('una tarea creada sin conexión aparece igualmente', async ({
   page,
   context,
 }) => {
@@ -47,7 +47,7 @@ test('una tarea creada sin conexión aparece igualmente (SC-002)', async ({
   await context.setOffline(false)
 })
 
-test('un nombre en blanco no crea la tarea y se informa al usuario (FR-002)', async ({
+test('un nombre en blanco no crea la tarea y se informa al usuario', async ({
   page,
 }) => {
   await page.goto('/')
@@ -61,7 +61,7 @@ test('un nombre en blanco no crea la tarea y se informa al usuario (FR-002)', as
   await expect(page.getByRole('button', { name: 'Nueva tarea' })).toHaveCount(0)
 })
 
-test('sin fecha va a "Para hacer ya"; con fecha futura va a "Para hacer pronto" (FR-002/FR-004)', async ({
+test('sin fecha va a "Para hacer ya"; con fecha futura va a "Para hacer pronto"', async ({
   page,
 }) => {
   await page.goto('/')
@@ -79,7 +79,7 @@ test('sin fecha va a "Para hacer ya"; con fecha futura va a "Para hacer pronto" 
   await expect(pronto.nth(0)).toContainText('Tarea con fecha')
 })
 
-test('una tarea de fecha pasada va a "Para hacer ya" resaltada como vencida (FR-003)', async ({
+test('una tarea de fecha pasada va a "Para hacer ya" resaltada como vencida', async ({
   page,
 }) => {
   await page.goto('/')

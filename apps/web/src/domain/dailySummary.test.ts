@@ -36,8 +36,8 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 const urgent = (over: Partial<Task> = {}) =>
   makeTask({ taskDate: '2026-06-20', urgencyMargin: 0, ...over })
 
-describe('buildDailySummary (feature 016)', () => {
-  it('sin tareas → todo a cero', () => {
+describe('buildDailySummary', () => {
+  it('NOT-007: sin tareas → todo a cero', () => {
     expect(buildDailySummary([], TODAY, null)).toEqual({
       newCount: 0,
       urgentCount: 0,
@@ -46,21 +46,21 @@ describe('buildDailySummary (feature 016)', () => {
     })
   })
 
-  it('pendingCount cuenta solo las no completadas', () => {
+  it('NOT-007: pendingCount cuenta solo las no completadas', () => {
     const tasks = [makeTask(), makeTask(), makeTask({ completedAt: '2026-06-25' })]
     expect(buildDailySummary(tasks, TODAY, null).pendingCount).toBe(2)
   })
 
-  it('urgentCount usa la regla de urgencia relativa a hoy', () => {
+  it('NOT-007: urgentCount usa la regla de urgencia relativa a hoy', () => {
     const tasks = [urgent(), makeTask(), urgent()]
     expect(buildDailySummary(tasks, TODAY, null).urgentCount).toBe(2)
   })
 
-  it('newCount = 0 en el primer aviso (lastSummaryAt null), por muchas tareas que haya', () => {
+  it('NOT-007: newCount = 0 en el primer aviso (lastSummaryAt null), por muchas tareas que haya', () => {
     expect(buildDailySummary([makeTask(), makeTask()], TODAY, null).newCount).toBe(0)
   })
 
-  it('newCount cuenta solo pendientes creadas estrictamente después del último resumen', () => {
+  it('NOT-007: newCount cuenta solo pendientes creadas estrictamente después del último resumen', () => {
     const last = '2026-06-24T00:00:00.000Z'
     const tasks = [
       makeTask({ createdAt: '2026-06-23T10:00:00.000Z' }), // antes → no
@@ -71,7 +71,7 @@ describe('buildDailySummary (feature 016)', () => {
     expect(buildDailySummary(tasks, TODAY, last).newCount).toBe(1)
   })
 
-  it('urgentNames: solo urgentes, máximo 3', () => {
+  it('NOT-008: urgentNames: solo urgentes, máximo 3', () => {
     const tasks = [
       urgent({ name: 'A' }),
       urgent({ name: 'B' }),
@@ -85,31 +85,31 @@ describe('buildDailySummary (feature 016)', () => {
   })
 })
 
-describe('shouldNotifyNow (feature 016)', () => {
+describe('shouldNotifyNow', () => {
   // new Date(año, mesIndex, día, hora, min) → hora LOCAL, determinista en cualquier TZ
   const at = (h: number, m: number) => new Date(2026, 5, 28, h, m)
 
-  it('antes de la hora → false', () => {
+  it('NOT-005: antes de la hora → false', () => {
     expect(shouldNotifyNow(at(7, 59), '08:00', null)).toBe(false)
   })
 
-  it('justo a la hora → true', () => {
+  it('NOT-005: justo a la hora → true', () => {
     expect(shouldNotifyNow(at(8, 0), '08:00', null)).toBe(true)
   })
 
-  it('después de la hora → true', () => {
+  it('NOT-005: después de la hora → true', () => {
     expect(shouldNotifyNow(at(9, 30), '08:00', null)).toBe(true)
   })
 
-  it('ya avisado hoy → false aunque sea más tarde', () => {
+  it('NOT-006: ya avisado hoy → false aunque sea más tarde', () => {
     expect(shouldNotifyNow(at(9, 30), '08:00', '2026-06-28')).toBe(false)
   })
 
-  it('avisado ayer → true hoy si pasó la hora', () => {
+  it('NOT-006: avisado ayer → true hoy si pasó la hora', () => {
     expect(shouldNotifyNow(at(9, 30), '08:00', '2026-06-27')).toBe(true)
   })
 
-  it('hora mal formada → usa 08:00 por defecto', () => {
+  it('NOT-004: hora mal formada → usa 08:00 por defecto', () => {
     expect(shouldNotifyNow(at(7, 30), '', null)).toBe(false)
     expect(shouldNotifyNow(at(8, 30), 'xx:yy', null)).toBe(true)
   })

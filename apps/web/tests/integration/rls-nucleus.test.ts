@@ -58,7 +58,7 @@ async function inviteToken(group: string): Promise<string> {
   return must(created.data?.token)
 }
 
-describe('RLS — varios grupos, aislamiento y disolución (feature 008)', () => {
+describe('RLS — varios grupos, aislamiento y disolución', () => {
   it('A crea un grupo y queda como primer miembro', async () => {
     const res = await userA.client.rpc('create_group', { p_name: 'Casa Test' })
     expect(res.error).toBeNull()
@@ -69,7 +69,7 @@ describe('RLS — varios grupos, aislamiento y disolución (feature 008)', () =>
     expect(visible.data).toHaveLength(1)
   })
 
-  it('A crea un SEGUNDO grupo y pertenece a ambos (FR-001/FR-002)', async () => {
+  it('A crea un SEGUNDO grupo y pertenece a ambos', async () => {
     const res = await userA.client.rpc('create_group', { p_name: 'Viaje Test' })
     expect(res.error).toBeNull()
     group2 = must(res.data)
@@ -145,7 +145,7 @@ describe('RLS — varios grupos, aislamiento y disolución (feature 008)', () =>
     expect(nuclei.data?.map((n) => n.id).sort()).toEqual([group1, cGroup].sort())
   })
 
-  it('C abandona grupo 1 y conserva su propio grupo (FR-015)', async () => {
+  it('C abandona grupo 1 y conserva su propio grupo', async () => {
     const left = await userC.client.rpc('leave_group', { p_nucleus_id: group1 })
     expect(left.error).toBeNull()
 
@@ -226,7 +226,7 @@ describe('RLS — varios grupos, aislamiento y disolución (feature 008)', () =>
     expect(res.error?.message).toContain('not_a_member')
   })
 
-  it('el último miembro disuelve grupo 1; el otro grupo de A sobrevive (FR-016)', async () => {
+  it('el último miembro disuelve grupo 1; el otro grupo de A sobrevive', async () => {
     const left = await userA.client.rpc('leave_group', { p_nucleus_id: group1 })
     expect(left.error).toBeNull()
 

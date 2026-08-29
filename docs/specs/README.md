@@ -3,9 +3,6 @@
 Lo que la app **es hoy**, por dominio. Fuente de verdad para implementar y
 auditar. El modelo completo está en `docs/framework.md`.
 
-> **Estado: sin sembrar.** Los ficheros de dominio aún no existen. Ver
-> `docs/framework.md` §8 para el procedimiento de siembra.
-
 ## Dominios y prefijos
 
 | Fichero | Prefijo | Alcance |

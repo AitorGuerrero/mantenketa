@@ -15,18 +15,18 @@ function makeInvitation(overrides: Partial<InvitationSnapshot> = {}): Invitation
   }
 }
 
-describe('invitationState (FR-010)', () => {
-  it('una invitación vigente está pendiente', () => {
+describe('invitationState', () => {
+  it('NUC-010: una invitación vigente está pendiente', () => {
     expect(invitationState(makeInvitation(), NOW)).toBe('pending')
   })
 
-  it('una invitación pendiente pasada su expiración está caducada', () => {
+  it('NUC-010: una invitación pendiente pasada su expiración está caducada', () => {
     const expired = makeInvitation({ expiresAt: '2026-06-10T12:00:00.000Z' })
 
     expect(invitationState(expired, NOW)).toBe('expired')
   })
 
-  it('una invitación aceptada se informa como usada aunque haya expirado después', () => {
+  it('NUC-010: una invitación aceptada se informa como usada aunque haya expirado después', () => {
     const accepted = makeInvitation({
       status: 'accepted',
       expiresAt: '2026-06-10T12:00:00.000Z',
@@ -35,11 +35,11 @@ describe('invitationState (FR-010)', () => {
     expect(invitationState(accepted, NOW)).toBe('accepted')
   })
 
-  it('una invitación revocada se informa como revocada', () => {
+  it('NUC-010: una invitación revocada se informa como revocada', () => {
     expect(invitationState(makeInvitation({ status: 'revoked' }), NOW)).toBe('revoked')
   })
 
-  it('en el límite exacto de expiración sigue siendo válida', () => {
+  it('NUC-010: en el límite exacto de expiración sigue siendo válida', () => {
     const edge = makeInvitation({ expiresAt: NOW })
 
     expect(invitationState(edge, NOW)).toBe('pending')

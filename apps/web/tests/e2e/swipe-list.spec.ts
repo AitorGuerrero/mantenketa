@@ -25,7 +25,7 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
     await page.goto('/')
   })
 
-  test('deslizar una fila pendiente a la derecha la marca hecha (FR-001)', async ({ page }) => {
+  test('deslizar una fila pendiente a la derecha la marca hecha', async ({ page }) => {
     await createTask(page, 'Deslizable en lista')
     await createTask(page, 'La otra')
 
@@ -36,7 +36,7 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
     await expect(yaList(page).getByRole('listitem')).toContainText('La otra')
   })
 
-  test('un arrastre corto no cruza el umbral, no completa (FR-002)', async ({ page }) => {
+  test('un arrastre corto no cruza el umbral, no completa', async ({ page }) => {
     await createTask(page, 'Corto')
     const row = taskRow(yaList(page), 'Corto')
     const box = await row.boundingBox()
@@ -51,7 +51,7 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
     await expect(hechasList(page).getByRole('listitem')).toHaveCount(0)
   })
 
-  test('deslizar una pendiente a la izquierda no hace nada (FR-002)', async ({ page }) => {
+  test('deslizar una pendiente a la izquierda no hace nada', async ({ page }) => {
     await createTask(page, 'Izquierda inocua')
 
     await swipeRow(page, taskRow(yaList(page), 'Izquierda inocua'), 'left')
@@ -60,7 +60,7 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
     await expect(hechasList(page).getByRole('listitem')).toHaveCount(0)
   })
 
-  test('una fila de "Para hacer pronto" también se completa al deslizar (FR-003)', async ({
+  test('una fila de "Para hacer pronto" también se completa al deslizar', async ({
     page,
   }) => {
     await createTask(page, 'Tarea futura', { date: isoDay(7) })
@@ -71,7 +71,7 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
     await expect(taskRow(prontoList(page), 'Tarea futura')).toHaveCount(0)
   })
 
-  test('deslizar una fila hecha a la izquierda la devuelve a pendiente (FR-004)', async ({
+  test('deslizar una fila hecha a la izquierda la devuelve a pendiente', async ({
     page,
   }) => {
     await createTask(page, 'Devolver esta')
@@ -84,7 +84,7 @@ test.describe('deslizar para completar/devolver en la lista (ratón)', () => {
     await expect(hechasList(page).getByRole('listitem')).toHaveCount(0)
   })
 
-  test('deslizar una fila hecha a la derecha no la devuelve (FR-004)', async ({ page }) => {
+  test('deslizar una fila hecha a la derecha no la devuelve', async ({ page }) => {
     await createTask(page, 'Sigue hecha')
     await completeTask(page, 'Sigue hecha')
     await expect(hechasList(page).getByRole('listitem')).toContainText('Sigue hecha')

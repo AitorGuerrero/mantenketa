@@ -201,7 +201,9 @@ fuente de verdad.
 
 Busca tres cosas:
 
-1. **Requisitos sin test** — el ID no aparece en ningún test de dominio.
+1. **Requisitos sin cobertura** — nadie los prueba. Un requisito cuyo ID no
+   aparece en ningún test de dominio pero que cubre un e2e o un test de RLS no
+   cuenta como hallazgo: esos tests están exentos de citar ID.
 2. **Comportamiento huérfano** — el código hace algo que ninguna spec describe.
 3. **Requisitos incumplidos** — el código contradice lo que dice la spec.
 

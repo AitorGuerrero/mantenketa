@@ -20,16 +20,16 @@ export async function createTask(
     date?: string
     // Nombre del grupo a elegir en el selector de ámbito; ausente ⇒ Personal
     group?: string
-    // Etiqueta del miembro a elegir en "Asignar a" (feature 012); requiere group
+    // Etiqueta del miembro a elegir en "Asignar a"; requiere group
     assignee?: string
-    // Nombre del proyecto a elegir en "Proyecto" (feature 013); del ámbito elegido
+    // Nombre del proyecto a elegir en "Proyecto"; del ámbito elegido
     project?: string
     description?: string
-    // Urgencia (feature 015): urgent ⇒ activa el interruptor con margen 0; o
+    // Urgencia: urgent ⇒ activa el interruptor con margen 0; o
     // bien fija un margen en días (días tras la fecha o, sin fecha, la creación)
     urgent?: boolean
     urgencyMargin?: number
-    // Recurrencia (feature 009); ausente ⇒ tarea única
+    // Recurrencia; ausente ⇒ tarea única
     recurrence?: {
       interval: number
       freq: 'daily' | 'weekly' | 'monthly' | 'yearly'
@@ -57,11 +57,11 @@ export async function createTask(
     await page.getByLabel('Ámbito', { exact: true }).selectOption({ label: opts.group })
   }
   if (opts.assignee !== undefined) {
-    // El selector "Asignar a" solo aparece tras elegir un grupo (feature 012)
+    // El selector "Asignar a" solo aparece tras elegir un grupo
     await page.getByLabel('Asignar a').selectOption({ label: opts.assignee })
   }
   if (opts.project !== undefined) {
-    // El selector "Proyecto" aparece si hay proyectos en el ámbito (feature 013)
+    // El selector "Proyecto" aparece si hay proyectos en el ámbito
     await page.getByLabel('Proyecto', { exact: true }).selectOption({ label: opts.project })
   }
   if (opts.recurrence !== undefined) {
@@ -102,7 +102,7 @@ export async function swipeRow(
   const box = await row.boundingBox()
   if (!box) throw new Error('sin fila para deslizar')
   const x = box.x + box.width / 2
-  // Cerca del borde superior (sobre el nombre): una fila expandida (feature 017)
+  // Cerca del borde superior (sobre el nombre): una fila expandida
   // tiene comentarios debajo; deslizar arriba evita caer sobre el compositor.
   const y = box.y + Math.min(16, box.height / 2)
   const delta = dir === 'right' ? 240 : -240

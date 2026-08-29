@@ -27,8 +27,8 @@ function makeTask(overrides: Partial<Task> = {}): Task {
   }
 }
 
-describe('markDone (FR-007, FR-008)', () => {
-  it('marca una tarea pendiente como hecha registrando la fecha de hoy', () => {
+describe('markDone', () => {
+  it('TAR-005: marca una tarea pendiente como hecha registrando la fecha de hoy', () => {
     const task = makeTask()
 
     const done = markDone(task, '2026-06-16')
@@ -36,7 +36,7 @@ describe('markDone (FR-007, FR-008)', () => {
     expect(done.completedAt).toBe('2026-06-16')
   })
 
-  it('es idempotente: re-marcar una tarea hecha no cambia su fecha (FR-008)', () => {
+  it('TAR-006: es idempotente: re-marcar una tarea hecha no cambia su fecha', () => {
     const alreadyDone = makeTask({ completedAt: '2026-06-10' })
 
     const result = markDone(alreadyDone, '2026-06-16')
@@ -54,8 +54,8 @@ describe('markDone (FR-007, FR-008)', () => {
   })
 })
 
-describe('revert (FR-010)', () => {
-  it('devuelve una tarea hecha a pendiente limpiando la fecha de completado', () => {
+describe('revert', () => {
+  it('TAR-007: devuelve una tarea hecha a pendiente limpiando la fecha de completado', () => {
     const done = makeTask({ completedAt: '2026-06-10' })
 
     const reverted = revert(done)
@@ -63,7 +63,7 @@ describe('revert (FR-010)', () => {
     expect(reverted.completedAt).toBeNull()
   })
 
-  it('es idempotente: revertir una tarea ya pendiente no tiene efecto', () => {
+  it('TAR-007: es idempotente: revertir una tarea ya pendiente no tiene efecto', () => {
     const outstanding = makeTask()
 
     const result = revert(outstanding)

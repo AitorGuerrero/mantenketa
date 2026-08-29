@@ -73,7 +73,7 @@ test.afterAll(async () => {
   await deleteTestUser(admin, userB)
 })
 
-test('A asigna una tarea de grupo a B; ambos ven el asignado y a B le resalta (FR-001/005/006)', async () => {
+test('A asigna una tarea de grupo a B; ambos ven el asignado y a B le resalta', async () => {
   // A crea la tarea del grupo asignada a B (sin display name ⇒ etiqueta = email)
   await createTask(pageA, 'Pintar valla', { group: NUCLEUS_NAME, assignee: userB.email })
 
@@ -88,7 +88,7 @@ test('A asigna una tarea de grupo a B; ambos ven el asignado y a B le resalta (F
   await expect(onB).toContainText('Para mí')
 })
 
-test('"Mis tareas" oculta a A la tarea asignada a B, pero la conserva a B (FR-007)', async () => {
+test('"Mis tareas" oculta a A la tarea asignada a B, pero la conserva a B', async () => {
   // A tiene además una personal (suya por definición)
   await createTask(pageA, 'Recado personal')
 
@@ -104,7 +104,7 @@ test('"Mis tareas" oculta a A la tarea asignada a B, pero la conserva a B (FR-00
   await pageB.getByRole('checkbox', { name: 'Mis tareas' }).uncheck()
 })
 
-test('A reasigna la tarea a sí mismo al editar; deja de ser de B (FR-004)', async () => {
+test('A reasigna la tarea a sí mismo al editar; deja de ser de B', async () => {
   const onA = taskRow(pageA, 'Pintar valla')
   await onA.click()
   await onA.getByRole('button', { name: 'Editar' }).click()
@@ -121,7 +121,7 @@ test('A reasigna la tarea a sí mismo al editar; deja de ser de B (FR-004)', asy
   await expect(onB).not.toContainText('Para mí')
 })
 
-test('una tarea asignada a otra persona se atenúa y no se puede completar (feature 014)', async () => {
+test('una tarea asignada a otra persona se atenúa y no se puede completar', async () => {
   // A crea una tarea de grupo asignada a B
   await createTask(pageA, 'Cosa de B', { group: NUCLEUS_NAME, assignee: userB.email })
 

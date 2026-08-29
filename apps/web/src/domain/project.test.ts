@@ -31,34 +31,34 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 }
 
 describe('normalizeProject', () => {
-  it('mapea ausente/null a null', () => {
+  it('TAR-026: mapea ausente/null a null', () => {
     expect(normalizeProject(undefined)).toBeNull()
     expect(normalizeProject(null)).toBeNull()
   })
 
-  it('conserva el id del proyecto', () => {
+  it('TAR-026: conserva el id del proyecto', () => {
     expect(normalizeProject('cocina')).toBe('cocina')
   })
 })
 
 describe('inProject', () => {
-  it('verdadero si la tarea pertenece al proyecto', () => {
+  it('TAR-026: verdadero si la tarea pertenece al proyecto', () => {
     expect(inProject(makeTask({ projectId: 'cocina' }), 'cocina')).toBe(true)
   })
 
-  it('falso si pertenece a otro o a ninguno', () => {
+  it('TAR-026: falso si pertenece a otro o a ninguno', () => {
     expect(inProject(makeTask({ projectId: 'baño' }), 'cocina')).toBe(false)
     expect(inProject(makeTask({ projectId: null }), 'cocina')).toBe(false)
   })
 })
 
 describe('filterByProject', () => {
-  it('null ⇒ devuelve todas', () => {
+  it('TAR-027: null ⇒ devuelve todas', () => {
     const tasks = [makeTask({ projectId: 'cocina' }), makeTask({ projectId: null })]
     expect(filterByProject(tasks, null)).toHaveLength(2)
   })
 
-  it('deja solo las del proyecto indicado', () => {
+  it('TAR-027: deja solo las del proyecto indicado', () => {
     const a = makeTask({ projectId: 'cocina' })
     const b = makeTask({ projectId: 'baño' })
     const c = makeTask({ projectId: null })

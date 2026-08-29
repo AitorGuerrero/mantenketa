@@ -30,8 +30,8 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 const NOW = '2026-06-16T12:00:00.000Z'
 const NEW_SERIES = 'series-new'
 
-describe('applyEdit — edición pura de una tarea (feature 010)', () => {
-  it('aplica los campos editables y sella updatedAt', () => {
+describe('applyEdit — edición pura de una tarea', () => {
+  it('TAR-020: aplica los campos editables y sella updatedAt', () => {
     const task = makeTask()
     const parsed = parseNewTask({
       name: '  Comprar pan  ',
@@ -49,14 +49,14 @@ describe('applyEdit — edición pura de una tarea (feature 010)', () => {
     expect(edited.updatedAt).toBe(NOW)
   })
 
-  it('limpia el margen de urgencia al editar sin él (feature 015)', () => {
+  it('TAR-021: limpia el margen de urgencia al editar sin él', () => {
     const task = makeTask({ urgencyMargin: 0 })
     const parsed = parseNewTask({ name: 'Sigue' })
 
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).urgencyMargin).toBeNull()
   })
 
-  it('preserva identidad, dueño, ámbito, completado y createdAt', () => {
+  it('TAR-020: preserva identidad, dueño, ámbito, completado y createdAt', () => {
     const task = makeTask({
       completedAt: '2026-06-10',
       completedBy: 'owner-1',
@@ -74,14 +74,14 @@ describe('applyEdit — edición pura de una tarea (feature 010)', () => {
     expect(edited.createdAt).toBe('2026-05-01T00:00:00.000Z')
   })
 
-  it('ignora el nucleusId de la entrada (el ámbito no se edita)', () => {
+  it('TAR-004: ignora el nucleusId de la entrada (el ámbito no se edita)', () => {
     const task = makeTask({ nucleusId: 'group-1' })
     const parsed = parseNewTask({ name: 'X', nucleusId: 'group-2' })
 
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).nucleusId).toBe('group-1')
   })
 
-  it('activar recurrencia en una tarea única estrena serie con newSeriesId', () => {
+  it('TAR-022: activar recurrencia en una tarea única estrena serie con newSeriesId', () => {
     const task = makeTask({ recurrence: null, seriesId: null })
     const parsed = parseNewTask({
       name: 'X',
@@ -95,7 +95,7 @@ describe('applyEdit — edición pura de una tarea (feature 010)', () => {
     expect(edited.seriesId).toBe(NEW_SERIES)
   })
 
-  it('si ya era recurrente, conserva su seriesId al cambiar la cadencia', () => {
+  it('TAR-022: si ya era recurrente, conserva su seriesId al cambiar la cadencia', () => {
     const task = makeTask({
       recurrence: { freq: 'weekly', interval: 1, anchor: 'completion' },
       seriesId: 'series-existing',
@@ -111,7 +111,7 @@ describe('applyEdit — edición pura de una tarea (feature 010)', () => {
     expect(edited.seriesId).toBe('series-existing')
   })
 
-  it('desactivar recurrencia deja recurrence en null', () => {
+  it('TAR-022: desactivar recurrencia deja recurrence en null', () => {
     const task = makeTask({
       recurrence: { freq: 'weekly', interval: 1, anchor: 'completion' },
       seriesId: 'series-existing',
@@ -121,35 +121,35 @@ describe('applyEdit — edición pura de una tarea (feature 010)', () => {
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).recurrence).toBeNull()
   })
 
-  it('reasigna una tarea de grupo al asignado de la entrada (feature 012)', () => {
+  it('TAR-020: reasigna una tarea de grupo al asignado de la entrada', () => {
     const task = makeTask({ nucleusId: 'group-1', assigneeId: 'ana' })
     const parsed = parseNewTask({ name: 'X', assigneeId: 'bob' })
 
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).assigneeId).toBe('bob')
   })
 
-  it('permite limpiar el asignado de una tarea de grupo', () => {
+  it('TAR-020: permite limpiar el asignado de una tarea de grupo', () => {
     const task = makeTask({ nucleusId: 'group-1', assigneeId: 'ana' })
     const parsed = parseNewTask({ name: 'X' }) // sin assigneeId ⇒ sin asignar
 
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).assigneeId).toBeNull()
   })
 
-  it('en una tarea personal el asignado se ignora (queda null)', () => {
+  it('TAR-023: en una tarea personal el asignado se ignora (queda null)', () => {
     const task = makeTask({ nucleusId: null, assigneeId: null })
     const parsed = parseNewTask({ name: 'X', assigneeId: 'bob' })
 
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).assigneeId).toBeNull()
   })
 
-  it('cambia el proyecto al editar (feature 013)', () => {
+  it('TAR-020: cambia el proyecto al editar', () => {
     const task = makeTask({ projectId: 'cocina' })
     const parsed = parseNewTask({ name: 'X', projectId: 'baño' })
 
     expect(applyEdit(task, parsed, NOW, NEW_SERIES).projectId).toBe('baño')
   })
 
-  it('permite quitar el proyecto al editar', () => {
+  it('TAR-020: permite quitar el proyecto al editar', () => {
     const task = makeTask({ projectId: 'cocina' })
     const parsed = parseNewTask({ name: 'X' }) // sin projectId ⇒ sin proyecto
 

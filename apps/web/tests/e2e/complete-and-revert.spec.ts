@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 import { completeTask, createTask, hechasList, revertTask, yaList } from './ui'
 
-test('marcar hecha mueve la tarea a "Hechas recientemente" y revertir la devuelve (FR-009, FR-010)', async ({
+test('marcar hecha mueve la tarea a "Hechas recientemente" y revertir la devuelve', async ({
   page,
 }) => {
   await page.goto('/')
@@ -26,7 +26,7 @@ test('marcar hecha mueve la tarea a "Hechas recientemente" y revertir la devuelv
   await expect(hechasList(page).getByRole('listitem')).toHaveCount(0)
 })
 
-test('el estado de completado persiste tras recargar (SC-005)', async ({ page }) => {
+test('el estado de completado persiste tras recargar', async ({ page }) => {
   await page.goto('/')
   await createTask(page, 'Tarea persistente')
 

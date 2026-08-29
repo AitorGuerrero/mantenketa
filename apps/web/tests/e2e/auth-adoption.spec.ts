@@ -32,7 +32,7 @@ test.afterAll(async () => {
   await deleteTestUser(admin, testUser)
 })
 
-test('al iniciar sesión, las tareas anónimas se adoptan, se suben y siguen visibles (FR-003/SC-001)', async ({
+test('al iniciar sesión, las tareas anónimas se adoptan, se suben y siguen visibles', async ({
   page,
 }) => {
   testUser = await createTestUser(admin, 'e2e')
@@ -65,7 +65,7 @@ test('al iniciar sesión, las tareas anónimas se adoptan, se suben y siguen vis
     .toContain('Tarea pre-login')
 
   // 5. "Otro dispositivo": contexto nuevo con la misma cuenta ve la tarea
-  //    (SC-005 — pull al iniciar sesión)
+  //
   const second = await page.context().browser()?.newContext()
   if (!second) throw new Error('no se pudo abrir un segundo contexto')
   const page2 = await second.newPage()

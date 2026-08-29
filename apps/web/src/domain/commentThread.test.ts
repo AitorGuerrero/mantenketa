@@ -27,12 +27,12 @@ const dates = new Map<string, string | null>([
   ['T-2', '2026-06-14'],
 ])
 
-describe('groupSeriesComments (feature 017)', () => {
-  it('sin comentarios → vacío', () => {
+describe('groupSeriesComments', () => {
+  it('TAR-032: sin comentarios → vacío', () => {
     expect(groupSeriesComments([], dates, 'T')).toEqual({ current: [], earlier: [] })
   })
 
-  it('solo la instancia actual, en orden de creación', () => {
+  it('TAR-032: solo la instancia actual, en orden de creación', () => {
     const a = c('T', 'a')
     const b = c('T', 'b')
     const t = groupSeriesComments([b, a], dates, 'T')
@@ -40,7 +40,7 @@ describe('groupSeriesComments (feature 017)', () => {
     expect(t.earlier).toHaveLength(0)
   })
 
-  it('actual primero; anteriores agrupadas por instancia, más reciente primero', () => {
+  it('TAR-032: actual primero; anteriores agrupadas por instancia, más reciente primero', () => {
     const cur = c('T', 'actual')
     const prev1a = c('T-1', 'p1a')
     const prev1b = c('T-1', 'p1b')
@@ -54,14 +54,14 @@ describe('groupSeriesComments (feature 017)', () => {
     expect(t.earlier[1]?.date).toBe('2026-06-14')
   })
 
-  it('una instancia anterior sin comentarios no aparece', () => {
+  it('TAR-032: una instancia anterior sin comentarios no aparece', () => {
     const cur = c('T', 'actual')
     const prev = c('T-1', 'p1')
     const t = groupSeriesComments([cur, prev], dates, 'T')
     expect(t.earlier.map((g) => g.taskId)).toEqual(['T-1']) // T-2 no aparece
   })
 
-  it('comentarios solo en instancias anteriores: current vacío', () => {
+  it('TAR-032: comentarios solo en instancias anteriores: current vacío', () => {
     const prev = c('T-1', 'p1')
     const t = groupSeriesComments([prev], dates, 'T')
     expect(t.current).toHaveLength(0)

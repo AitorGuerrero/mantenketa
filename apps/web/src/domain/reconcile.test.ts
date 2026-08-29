@@ -28,13 +28,13 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 }
 
 describe('reconcile — last-write-wins por updatedAt', () => {
-  it('sin copia local, gana la remota', () => {
+  it('SYNC-008: sin copia local, gana la remota', () => {
     const remote = makeTask()
 
     expect(reconcile(undefined, remote)).toEqual(remote)
   })
 
-  it('gana la escritura más reciente (remota más nueva)', () => {
+  it('SYNC-011: gana la escritura más reciente (remota más nueva)', () => {
     const local = makeTask({ updatedAt: '2026-06-10T10:00:00.000Z' })
     const remote = makeTask({
       completedAt: '2026-06-11',
@@ -45,7 +45,7 @@ describe('reconcile — last-write-wins por updatedAt', () => {
     expect(reconcile(local, remote)).toEqual(remote)
   })
 
-  it('gana la escritura más reciente (local más nueva)', () => {
+  it('SYNC-011: gana la escritura más reciente (local más nueva)', () => {
     const local = makeTask({
       completedAt: '2026-06-11',
       updatedAt: '2026-06-11T12:00:00.000Z',
@@ -55,7 +55,7 @@ describe('reconcile — last-write-wins por updatedAt', () => {
     expect(reconcile(local, remote)).toEqual(local)
   })
 
-  it('con empate de updatedAt converge al mismo resultado en ambas réplicas', () => {
+  it('SYNC-012: con empate de updatedAt converge al mismo resultado en ambas réplicas', () => {
     const ts = '2026-06-11T10:00:00.000Z'
     const a = makeTask({ completedAt: '2026-06-11', completedBy: 'user-a', updatedAt: ts })
     const b = makeTask({ completedAt: '2026-06-10', completedBy: 'user-b', updatedAt: ts })
@@ -64,7 +64,7 @@ describe('reconcile — last-write-wins por updatedAt', () => {
     expect(reconcile(a, b)).toEqual(reconcile(b, a))
   })
 
-  it('completar dos veces converge a una sola fecha de completado (idempotencia)', () => {
+  it('SYNC-014: completar dos veces converge a una sola fecha de completado (idempotencia)', () => {
     const earlier = makeTask({
       completedAt: '2026-06-10',
       completedBy: 'user-a',

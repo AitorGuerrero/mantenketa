@@ -16,8 +16,8 @@ import { injectSession, supabaseConfigured } from './session'
 import { completeTask, createTask, isoDay } from './ui'
 
 // T024 — US3: una tarea del núcleo creada por A aparece en B ≤ 5 s sin
-// recargar (Realtime, SC-003); B la completa y A ve quién la hizo (FR-016);
-// las personales nunca cruzan (FR-014).
+// recargar (Realtime); B la completa y A ve quién la hizo;
+// las personales nunca cruzan.
 
 test.skip(!supabaseConfigured, 'requiere Supabase configurado en apps/web/.env.local')
 
@@ -65,7 +65,7 @@ test.afterAll(async () => {
   await deleteTestUser(admin, userB)
 })
 
-test('una tarea del núcleo creada por A aparece en B sin recargar (SC-003) y las personales no cruzan (FR-014)', async () => {
+test('una tarea del núcleo creada por A aparece en B sin recargar y las personales no cruzan', async () => {
   // Ambos miembros con la app abierta
   await pageA.goto('/')
   await injectSession(pageA, userA)
@@ -96,7 +96,7 @@ test('una tarea del núcleo creada por A aparece en B sin recargar (SC-003) y la
   await expect(mine).not.toContainText('Creada por')
 })
 
-test('B la marca hecha y A ve quién la completó sin recargar (FR-016)', async () => {
+test('B la marca hecha y A ve quién la completó sin recargar', async () => {
   await completeTask(pageB, 'Comprar bombillas')
   await expect(pageB.getByText(`Completada por ${userB.email}`)).toBeVisible()
 

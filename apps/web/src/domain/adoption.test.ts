@@ -27,8 +27,8 @@ function makeTask(overrides: Partial<Task> = {}): Task {
   }
 }
 
-describe('adoptLocalTasks — adopción al primer inicio de sesión (FR-003)', () => {
-  it('sella ownerId en las tareas sin dueño conservando todo lo demás', () => {
+describe('adoptLocalTasks — adopción al primer inicio de sesión', () => {
+  it('AUT-003: sella ownerId en las tareas sin dueño conservando todo lo demás', () => {
     const anonymous = makeTask({ completedAt: '2026-06-10' })
 
     const [adopted] = adoptLocalTasks([anonymous], 'user-a')
@@ -36,7 +36,7 @@ describe('adoptLocalTasks — adopción al primer inicio de sesión (FR-003)', (
     expect(adopted).toEqual({ ...anonymous, ownerId: 'user-a' })
   })
 
-  it('no toca tareas que ya tienen dueño (idempotente)', () => {
+  it('AUT-004: no toca tareas que ya tienen dueño (idempotente)', () => {
     const mine = makeTask({ id: '00000000-0000-4000-8000-000000000002', ownerId: 'user-a' })
     const someoneElses = makeTask({
       id: '00000000-0000-4000-8000-000000000003',
@@ -48,7 +48,7 @@ describe('adoptLocalTasks — adopción al primer inicio de sesión (FR-003)', (
     expect(result).toEqual([mine, someoneElses])
   })
 
-  it('adopta el 100% de las tareas sin dueño (SC-001)', () => {
+  it('AUT-003: adopta el 100% de las tareas sin dueño', () => {
     const tasks = ['a', 'b', 'c'].map((suffix, i) =>
       makeTask({ id: `00000000-0000-4000-8000-00000000000${String(i + 4)}`, name: suffix }),
     )

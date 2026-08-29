@@ -26,7 +26,7 @@ test('cada tarea cae en su grupo: ya (sin fecha/pasada/hoy), pronto (futura), he
   await expect(pronto.nth(0)).toContainText('Futura')
 })
 
-test('las vencidas (días pasados) se resaltan; las de hoy no (FR-003)', async ({
+test('las vencidas (días pasados) se resaltan; las de hoy no', async ({
   page,
 }) => {
   await page.goto('/')
@@ -65,7 +65,7 @@ test('"Hechas recientemente" muestra solo las 5 más recientes', async ({ page }
   await expect(hechasList(page)).toContainText('Completar 6')
 })
 
-test('marcar hecha mueve de "ya" a "hechas" y revertir vuelve (FR-012)', async ({
+test('marcar hecha mueve de "ya" a "hechas" y revertir vuelve', async ({
   page,
 }) => {
   await page.goto('/')

@@ -82,7 +82,7 @@ test.afterAll(async () => {
   await deleteTestUser(admin, userB)
 })
 
-test('un proyecto personal agrupa tareas y se filtra por él (FR-001/005/006)', async () => {
+test('un proyecto personal agrupa tareas y se filtra por él', async () => {
   await createProjectUI(pageA, 'Arreglar la cocina', 'Personal')
 
   // Tarea dentro del proyecto y otra fuera
@@ -105,7 +105,7 @@ test('un proyecto personal agrupa tareas y se filtra por él (FR-001/005/006)', 
     .selectOption({ label: 'Todos los proyectos' })
 })
 
-test('quitar el proyecto al editar elimina el badge (FR-004)', async () => {
+test('quitar el proyecto al editar elimina el badge', async () => {
   const row = taskRow(pageA, 'Hablar con el arquitecto')
   await row.click()
   await row.getByRole('button', { name: 'Editar' }).click()
@@ -115,7 +115,7 @@ test('quitar el proyecto al editar elimina el badge (FR-004)', async () => {
   await expect(taskRow(pageA, 'Hablar con el arquitecto')).not.toContainText('Arreglar la cocina')
 })
 
-test('un proyecto de grupo y sus tareas se ven en otro miembro (FR-002)', async () => {
+test('un proyecto de grupo y sus tareas se ven en otro miembro', async () => {
   await createProjectUI(pageA, 'Viaje familiar', NUCLEUS_NAME)
   await createTask(pageA, 'Reservar hotel', {
     group: NUCLEUS_NAME,

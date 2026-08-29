@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 import { createTask, expandTask, yaList } from './ui'
 
-test('crea una tarea con descripción multilínea y se muestra en la lista (FR-004, FR-006)', async ({
+test('crea una tarea con descripción multilínea y se muestra en la lista', async ({
   page,
 }) => {
   await page.goto('/')
@@ -14,7 +14,7 @@ test('crea una tarea con descripción multilínea y se muestra en la lista (FR-0
     description: 'Filtro HEPA\nel del armario de la cocina',
   })
 
-  // La descripción aparece al expandir la fila (feature 017: acordeón)
+  // La descripción aparece al expandir la fila
   await expandTask(page, 'Cambiar filtro')
   const item = yaList(page).getByRole('listitem').filter({ hasText: 'Cambiar filtro' })
   await expect(item).toContainText('Filtro HEPA')
@@ -27,7 +27,7 @@ test('crea una tarea con descripción multilínea y se muestra en la lista (FR-0
   ).toContainText('Filtro HEPA')
 })
 
-test('una tarea sin descripción no muestra descripción (FR-005)', async ({ page }) => {
+test('una tarea sin descripción no muestra descripción', async ({ page }) => {
   await page.goto('/')
 
   await createTask(page, 'Sin descripción')
@@ -37,7 +37,7 @@ test('una tarea sin descripción no muestra descripción (FR-005)', async ({ pag
   await expect(item.locator('.task-description')).toHaveCount(0)
 })
 
-test('descripción de solo espacios se trata como vacía (FR-005)', async ({ page }) => {
+test('descripción de solo espacios se trata como vacía', async ({ page }) => {
   await page.goto('/')
 
   await createTask(page, 'Espacios', { description: '    ' })

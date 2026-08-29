@@ -13,7 +13,7 @@ function yaRow(page: Page, text: string) {
 
 // ----- US1: margen en tareas con fecha -----
 
-test('US1: las vencidas con margen ya cumplido van primero y marcadas (FR-003, FR-005)', async ({
+test('US1: las vencidas con margen ya cumplido van primero y marcadas', async ({
   page,
 }) => {
   await page.goto('/')
@@ -28,7 +28,7 @@ test('US1: las vencidas con margen ya cumplido van primero y marcadas (FR-003, F
   await expect(yaRow(page, 'Normal vencida')).not.toContainText('Urgente')
 })
 
-test('US1: una vencida dentro de su margen de gracia no es urgente (FR-003)', async ({
+test('US1: una vencida dentro de su margen de gracia no es urgente', async ({
   page,
 }) => {
   await page.goto('/')
@@ -40,7 +40,7 @@ test('US1: una vencida dentro de su margen de gracia no es urgente (FR-003)', as
   await expect(yaRow(page, 'En gracia')).not.toContainText('Urgente')
 })
 
-test('US1: sin margen, una vencida nunca es urgente (FR-003)', async ({ page }) => {
+test('US1: sin margen, una vencida nunca es urgente', async ({ page }) => {
   await page.goto('/')
 
   await createTask(page, 'Sin margen', { date: isoDay(-10) })
@@ -50,7 +50,7 @@ test('US1: sin margen, una vencida nunca es urgente (FR-003)', async ({ page }) 
 
 // ----- US2: margen desde la creación en tareas sin fecha -----
 
-test('US2: sin fecha con margen 0 ("ya mismo") es urgente al crearla (FR-002)', async ({
+test('US2: sin fecha con margen 0 ("ya mismo") es urgente al crearla', async ({
   page,
 }) => {
   await page.goto('/')

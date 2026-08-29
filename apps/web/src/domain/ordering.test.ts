@@ -29,7 +29,7 @@ function makeTask(overrides: Partial<Task>): Task {
   }
 }
 
-describe('sortTasks (FR-005)', () => {
+describe('sortTasks', () => {
   it('coloca las pendientes antes que las completadas, sea cual sea su fecha', () => {
     const done = makeTask({ name: 'hecha', taskDate: '2026-01-01', completedAt: '2026-01-01' })
     const outstanding = makeTask({ name: 'pendiente', taskDate: '2026-12-31' })
@@ -39,7 +39,7 @@ describe('sortTasks (FR-005)', () => {
     expect(sorted.map((t) => t.name)).toEqual(['pendiente', 'hecha'])
   })
 
-  it('ordena las pendientes por fecha ascendente (la más próxima arriba)', () => {
+  it('UI-003: ordena las pendientes por fecha ascendente (la más próxima arriba)', () => {
     const later = makeTask({ name: 'después', taskDate: '2026-07-01' })
     const sooner = makeTask({ name: 'antes', taskDate: '2026-06-10' })
     const middle = makeTask({ name: 'en medio', taskDate: '2026-06-20' })
@@ -67,7 +67,7 @@ describe('sortTasks (FR-005)', () => {
     expect(sorted.map((t) => t.name)).toEqual(['pendiente', 'hecha antes', 'hecha después'])
   })
 
-  it('las pendientes sin fecha ("hacer ya") van antes que las pendientes con fecha (FR-003)', () => {
+  it('UI-004: las pendientes sin fecha ("hacer ya") van antes que las pendientes con fecha', () => {
     const dated = makeTask({ name: 'con fecha', taskDate: '2026-06-12' })
     const rightAway = makeTask({ name: 'hacer ya', taskDate: null })
 
@@ -98,7 +98,7 @@ describe('sortTasks (FR-005)', () => {
     ])
   })
 
-  it('dos tareas sin fecha se desempatan por createdAt', () => {
+  it('UI-004: dos tareas sin fecha se desempatan por createdAt', () => {
     const second = makeTask({
       name: 'segunda',
       taskDate: null,
@@ -115,7 +115,7 @@ describe('sortTasks (FR-005)', () => {
     expect(sorted.map((t) => t.name)).toEqual(['primera', 'segunda'])
   })
 
-  it('desempata por createdAt cuando la fecha coincide', () => {
+  it('UI-004: desempata por createdAt cuando la fecha coincide', () => {
     const createdSecond = makeTask({
       name: 'creada segunda',
       taskDate: '2026-06-15',

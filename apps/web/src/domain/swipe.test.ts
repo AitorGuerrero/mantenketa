@@ -8,21 +8,21 @@ import { swipeOutcome } from './swipe'
 describe('swipeOutcome', () => {
   const TH = 80
 
-  it('arrastrar a la derecha más allá del umbral → done', () => {
+  it('UI-010: arrastrar a la derecha más allá del umbral → done', () => {
     expect(swipeOutcome(120, TH)).toBe('done')
   })
 
-  it('arrastrar a la izquierda más allá del umbral → defer', () => {
+  it('UI-010: arrastrar a la izquierda más allá del umbral → defer', () => {
     expect(swipeOutcome(-120, TH)).toBe('defer')
   })
 
-  it('arrastre corto (cualquier signo) → cancel', () => {
+  it('UI-010: arrastre corto (cualquier signo) → cancel', () => {
     expect(swipeOutcome(40, TH)).toBe('cancel')
     expect(swipeOutcome(-40, TH)).toBe('cancel')
     expect(swipeOutcome(0, TH)).toBe('cancel')
   })
 
-  it('en el umbral exacto cuenta (límite inclusivo)', () => {
+  it('UI-010: en el umbral exacto cuenta (límite inclusivo)', () => {
     expect(swipeOutcome(TH, TH)).toBe('done')
     expect(swipeOutcome(-TH, TH)).toBe('defer')
   })

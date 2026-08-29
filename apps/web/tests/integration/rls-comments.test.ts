@@ -74,7 +74,7 @@ afterAll(async () => {
   await admin.auth.admin.deleteUser(userC.user.id)
 })
 
-describe('RLS — comentarios (feature 017)', () => {
+describe('RLS — comentarios', () => {
   it('personal: el dueño comenta y lo ve; otro no lo ve', async () => {
     const row = makeCommentRow(userA.user.id, personalTaskId)
     const inserted = await userA.client.from('comments').insert(row)

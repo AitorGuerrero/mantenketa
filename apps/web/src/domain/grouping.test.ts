@@ -32,8 +32,8 @@ function makeTask(overrides: Partial<Task> = {}): Task {
   }
 }
 
-describe('groupTasks (FR-001..FR-006)', () => {
-  it('coloca las tareas sin fecha en "ya", sin marcarlas como vencidas', () => {
+describe('groupTasks', () => {
+  it('UI-002: coloca las tareas sin fecha en "ya", sin marcarlas como vencidas', () => {
     const dateless = makeTask({ taskDate: null })
 
     const { ya, pronto, hechas } = groupTasks([dateless], TODAY)
@@ -45,7 +45,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(hechas).toHaveLength(0)
   })
 
-  it('una tarea de fecha pasada va a "ya" y se marca vencida (FR-003)', () => {
+  it('UI-002: una tarea de fecha pasada va a "ya" y se marca vencida', () => {
     const past = makeTask({ taskDate: '2026-06-10' })
 
     const { ya } = groupTasks([past], TODAY)
@@ -54,7 +54,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(ya[0]?.isOverdue).toBe(true)
   })
 
-  it('una tarea con fecha de hoy va a "ya" y NO se marca vencida (límite, FR-002)', () => {
+  it('UI-002: una tarea con fecha de hoy va a "ya" y NO se marca vencida', () => {
     const today = makeTask({ taskDate: TODAY })
 
     const { ya, pronto } = groupTasks([today], TODAY)
@@ -64,7 +64,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(pronto).toHaveLength(0)
   })
 
-  it('una tarea de fecha futura va a "pronto", nunca a "ya" (FR-004)', () => {
+  it('UI-003: una tarea de fecha futura va a "pronto", nunca a "ya"', () => {
     const future = makeTask({ taskDate: '2026-06-20' })
 
     const { ya, pronto } = groupTasks([future], TODAY)
@@ -74,7 +74,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(pronto[0]?.isOverdue).toBe(false)
   })
 
-  it('"ya" ordena: vencidas (más antigua primero), luego hoy, luego sin fecha', () => {
+  it('UI-004: "ya" ordena: vencidas (más antigua primero), luego hoy, luego sin fecha', () => {
     const dateless = makeTask({ name: 'sin fecha', taskDate: null })
     const today = makeTask({ name: 'hoy', taskDate: TODAY })
     const oldPast = makeTask({ name: 'muy vencida', taskDate: '2026-06-02' })
@@ -90,7 +90,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     ])
   })
 
-  it('"ya": las urgentes (margen ya cumplido) van primero, conservando el suborden (FR-003, FR-005)', () => {
+  it('UI-004: "ya": las urgentes (margen ya cumplido) van primero, conservando el suborden', () => {
     // createdAt de makeTask es 2026-06-01; TODAY 2026-06-14 ⇒ margen 0 ya urgente
     const urgenteSinFecha = makeTask({ name: 'urg sin fecha', taskDate: null, urgencyMargin: 0 })
     const urgenteVencida = makeTask({ name: 'urg vencida', taskDate: '2026-06-10', urgencyMargin: 0 })
@@ -113,7 +113,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(ya.find((g) => g.task.name === 'normal vencida')?.isUrgent).toBe(false)
   })
 
-  it('"ya": una vencida dentro de su margen de gracia NO es urgente ni se adelanta (FR-003)', () => {
+  it('UI-004: "ya": una vencida dentro de su margen de gracia NO es urgente ni se adelanta', () => {
     // vencida el 2026-06-10 con margen 7 ⇒ urgente el 2026-06-17; hoy (14) aún no
     const enGracia = makeTask({ name: 'en gracia', taskDate: '2026-06-10', urgencyMargin: 7 })
     const normalVencida = makeTask({ name: 'normal vencida', taskDate: '2026-06-05' })
@@ -125,7 +125,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(ya.map((g) => g.task.name)).toEqual(['normal vencida', 'en gracia'])
   })
 
-  it('"ya" desempata por orden de creación dentro de cada grupo', () => {
+  it('UI-004: "ya" desempata por orden de creación dentro de cada grupo', () => {
     // dos sin fecha y dos de hoy, creadas en orden conocido (createdAt por seq)
     const datelessA = makeTask({ name: 'sf-A', taskDate: null })
     const datelessB = makeTask({ name: 'sf-B', taskDate: null })
@@ -138,7 +138,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(ya.map((g) => g.task.name)).toEqual(['hoy-A', 'hoy-B', 'sf-A', 'sf-B'])
   })
 
-  it('"pronto" ordena por fecha ascendente (la más próxima arriba)', () => {
+  it('UI-003: "pronto" ordena por fecha ascendente (la más próxima arriba)', () => {
     const later = makeTask({ name: 'después', taskDate: '2026-07-01' })
     const sooner = makeTask({ name: 'antes', taskDate: '2026-06-16' })
 
@@ -147,7 +147,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(pronto.map((g) => g.task.name)).toEqual(['antes', 'después'])
   })
 
-  it('"hechas" solo contiene completadas, más reciente primero (FR-005)', () => {
+  it('UI-005: "hechas" solo contiene completadas, más reciente primero', () => {
     const old = makeTask({ name: 'vieja', completedAt: '2026-06-05' })
     const recent = makeTask({ name: 'reciente', completedAt: '2026-06-13' })
     const outstanding = makeTask({ name: 'pendiente', taskDate: '2026-06-10' })
@@ -158,7 +158,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(ya.map((g) => g.task.name)).toEqual(['pendiente'])
   })
 
-  it('"hechas" se limita a las 5 más recientes', () => {
+  it('UI-005: "hechas" se limita a las 5 más recientes', () => {
     const tasks = ['06-01', '06-02', '06-03', '06-04', '06-05', '06-06', '06-07'].map(
       (d, i) => makeTask({ name: `c${String(i)}`, completedAt: `2026-${d}` }),
     )
@@ -176,7 +176,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     ])
   })
 
-  it('cada tarea cae en exactamente un grupo (partición, FR-006)', () => {
+  it('UI-001: cada tarea cae en exactamente un grupo (partición)', () => {
     const tasks = [
       makeTask({ taskDate: null }),
       makeTask({ taskDate: '2026-06-10' }),
@@ -190,7 +190,7 @@ describe('groupTasks (FR-001..FR-006)', () => {
     expect(ya.length + pronto.length + hechas.length).toBe(tasks.length)
   })
 
-  it('una completada no aparece en "ya"/"pronto" aunque su fecha sea pasada o futura', () => {
+  it('UI-005: una completada no aparece en "ya"/"pronto" aunque su fecha sea pasada o futura', () => {
     const donePast = makeTask({ taskDate: '2026-06-01', completedAt: '2026-06-02' })
     const doneFuture = makeTask({ taskDate: '2026-06-30', completedAt: '2026-06-13' })
 
