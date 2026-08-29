@@ -3,7 +3,14 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { cadenceLabel, nextOccurrenceDate, successorId, type Recurrence } from './recurrence'
+import {
+  cadenceLabel,
+  isRetirableSuccessor,
+  nextOccurrenceDate,
+  successorId,
+  type Recurrence,
+} from './recurrence'
+import type { Task } from './task'
 
 function rec(freq: Recurrence['freq'], interval = 1): Recurrence {
   return { freq, interval, anchor: 'completion' }
@@ -72,5 +79,43 @@ describe('successorId — identidad determinista del sucesor', () => {
 
   it('devuelve un uuid con formato válido', () => {
     expect(successorId(series, '2026-07-01')).toMatch(UUID_RE)
+  })
+})
+
+function successor(overrides: Partial<Task> = {}): Task {
+  // Tal y como nace una sucesora: pendiente y con updatedAt === createdAt.
+  return {
+    id: '00000000-0000-4000-8000-000000000009',
+    name: 'Cambiar filtro',
+    taskDate: '2026-07-01',
+    completedAt: null,
+    completedBy: null,
+    ownerId: 'user-a',
+    nucleusId: null,
+    assigneeId: null,
+    projectId: null,
+    description: null,
+    urgencyMargin: null,
+    recurrence: { freq: 'monthly', interval: 1, anchor: 'completion' },
+    seriesId: 'serie-1',
+    createdAt: '2026-06-01T10:00:00.000Z',
+    updatedAt: '2026-06-01T10:00:00.000Z',
+    ...overrides,
+  }
+}
+
+describe('isRetirableSuccessor — qué sucesora puede retirar un "deshacer"', () => {
+  it('TAR-013: una sucesora recién nacida es retirable', () => {
+    expect(isRetirableSuccessor(successor())).toBe(true)
+  })
+
+  it('TAR-013: una sucesora ya completada no se retira', () => {
+    expect(isRetirableSuccessor(successor({ completedAt: '2026-07-01' }))).toBe(false)
+  })
+
+  it('TAR-013: una sucesora que alguien ha tocado no se retira', () => {
+    const editada = successor({ updatedAt: '2026-06-02T09:00:00.000Z' })
+
+    expect(isRetirableSuccessor(editada)).toBe(false)
   })
 })

@@ -197,6 +197,32 @@ describe('RLS — varios grupos, aislamiento y disolución', () => {
     expect(res.error?.message).toContain('already_member')
   })
 
+  it('un miembro puede borrar una tarea del grupo aunque sea de otro dueño', async () => {
+    // La sucesora de una recurrente hereda el dueño original, no a quien la
+    // completa: sin esto, deshacer en grupo no podría retirarla (TAR-013).
+    const row = makeTaskRow(userA.user.id, { name: 'Sucesora de A', nucleus_id: group1 })
+    const alta = await userA.client.from('tasks').insert(row)
+    expect(alta.error).toBeNull()
+
+    const del = await userB.client.from('tasks').delete().eq('id', row.id)
+    expect(del.error).toBeNull()
+
+    const queda = await admin.from('tasks').select('id').eq('id', row.id)
+    expect(queda.data).toHaveLength(0)
+  })
+
+  it('un extraño no puede borrar una tarea de un grupo ajeno', async () => {
+    const row = makeTaskRow(userA.user.id, { name: 'Intocable', nucleus_id: group2 })
+    const alta = await userA.client.from('tasks').insert(row)
+    expect(alta.error).toBeNull()
+
+    const del = await userB.client.from('tasks').delete().eq('id', row.id)
+    expect(del.error).toBeNull()
+
+    const sigue = await admin.from('tasks').select('id').eq('id', row.id)
+    expect(sigue.data).toHaveLength(1)
+  })
+
   it('un miembro puede completar una tarea del grupo', async () => {
     const newer = new Date(Date.now() + 60_000).toISOString()
     const res = await userB.client

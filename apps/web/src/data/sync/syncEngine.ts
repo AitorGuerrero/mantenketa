@@ -124,6 +124,13 @@ async function flushOutbox(): Promise<void> {
 
 async function pushTask(entry: OutboxEntry): Promise<FlushOutcome> {
   if (!supabase) return 'retry'
+  if (entry.op === 'delete') {
+    // La fila local no existe a propósito: la comprobación va antes de leerla
+    // (SYNC-015). Un error de permiso se da por cumplido: no se va a poder.
+    const del = await supabase.from('tasks').delete().eq('id', entry.entityId)
+    if (del.error) return del.error.code === '42501' ? 'done' : 'retry'
+    return 'done'
+  }
   const task = await db.tasks.get(entry.entityId)
   if (!task) return 'done'
   if (task.ownerId === null) return 'done'
