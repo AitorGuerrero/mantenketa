@@ -8,6 +8,7 @@ import { reconcile } from '../../domain/reconcile'
 import { db, type OutboxEntry } from '../db'
 import { supabase } from '../supabaseClient'
 
+import { retryDelay } from './backoff'
 import { reconcileComment } from './commentReconcile'
 import {
   commentToRow,
@@ -34,6 +35,28 @@ type FlushOutcome = 'done' | 'retry'
 let channel: RealtimeChannel | null = null
 let flushing = false
 let started = false
+// Reintento de la cola (SYNC-005): un envío fallido se vuelve a intentar solo,
+// sin depender de que el usuario escriba algo más o reinicie la app.
+let retryTimer: ReturnType<typeof setTimeout> | null = null
+let failedAttempts = 0
+
+function cancelRetry(): void {
+  if (retryTimer !== null) {
+    clearTimeout(retryTimer)
+    retryTimer = null
+  }
+  failedAttempts = 0
+}
+
+function scheduleRetry(): void {
+  if (retryTimer !== null) return // ya hay uno en marcha: no se apilan
+  const delay = retryDelay(failedAttempts)
+  failedAttempts += 1
+  retryTimer = setTimeout(() => {
+    retryTimer = null
+    void flushOutbox()
+  }, delay)
+}
 
 export function startSync(): void {
   if (started || !supabase) return
@@ -80,11 +103,17 @@ async function flushOutbox(): Promise<void> {
   try {
     for (;;) {
       const entries = await db.outbox.orderBy('seq').limit(25).toArray()
-      if (entries.length === 0) return
+      if (entries.length === 0) {
+        cancelRetry() // cola vacía: el próximo fallo vuelve a contar desde cero
+        return
+      }
       for (const entry of entries) {
         if (entry.seq === undefined) continue
         const outcome = entry.kind === 'comment' ? await pushComment(entry) : await pushTask(entry)
-        if (outcome === 'retry') return
+        if (outcome === 'retry') {
+          scheduleRetry()
+          return
+        }
         await db.outbox.delete(entry.seq)
       }
     }
@@ -273,6 +302,7 @@ async function subscribeRealtime(): Promise<void> {
 }
 
 function teardown(): void {
+  cancelRetry()
   if (channel) {
     void channel.unsubscribe()
     channel = null
