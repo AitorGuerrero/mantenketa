@@ -10,7 +10,7 @@ import { todayIsoDate } from '../domain/date'
 import { applyEdit } from '../domain/edit'
 import { sortTasks } from '../domain/ordering'
 import { normalizeProject } from '../domain/project'
-import { nextOccurrenceDate, successorId } from '../domain/recurrence'
+import { isRetirableSuccessor, nextOccurrenceDate, successorId } from '../domain/recurrence'
 import { isDone, parseNewTask, type NewTaskInput, type Task } from '../domain/task'
 
 import { db } from './db'
@@ -145,9 +145,9 @@ export class DexieTaskRepository implements TaskRepository {
       }
       await db.tasks.put(stamped)
       await this.enqueuePush(stamped)
-      // Quitar el sucesor recién generado si sigue pendiente e intacto (FR-008b).
-      // Nota: solo local; el sync actual no propaga borrados (sin tombstones),
-      // así que tiene efecto sobre todo en el flujo offline (caso común).
+      // Retirar la sucesora recién generada si sigue pendiente e intacta
+      // (TAR-013). El borrado se propaga a los demás dispositivos (SYNC-015);
+      // un dispositivo con un cambio pendiente sobre ella aún puede recrearla.
       if (stamped.recurrence != null && stamped.seriesId != null && completedDay !== null) {
         const base =
           stamped.recurrence.anchor === 'dueDate' && stamped.taskDate !== null
@@ -155,8 +155,18 @@ export class DexieTaskRepository implements TaskRepository {
             : completedDay
         const succId = successorId(stamped.seriesId, nextOccurrenceDate(base, stamped.recurrence))
         const succ = await db.tasks.get(succId)
-        if (succ?.completedAt === null) {
+        if (succ !== undefined && isRetirableSuccessor(succ)) {
           await db.tasks.delete(succId)
+          // El borrado viaja como cualquier otra escritura (TAR-013): sin
+          // dueño no sale nada del dispositivo (SYNC-002).
+          if (succ.ownerId !== null) {
+            await db.outbox.add({
+              kind: 'task',
+              entityId: succId,
+              op: 'delete',
+              enqueuedAt: new Date().toISOString(),
+            })
+          }
         }
       }
       return stamped

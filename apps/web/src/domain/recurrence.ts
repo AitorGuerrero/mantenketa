@@ -3,7 +3,7 @@
 
 import { v5 as uuidv5 } from 'uuid'
 
-import type { Recurrence } from './task'
+import { isDone, type Recurrence, type Task } from './task'
 
 export type { Recurrence } from './task'
 
@@ -80,4 +80,16 @@ export function cadenceLabel(rec: Recurrence): string {
  */
 export function successorId(seriesId: string, nextDate: string): string {
   return uuidv5(`${seriesId}:${nextDate}`, SUCCESSOR_NAMESPACE)
+}
+
+/**
+ * ¿Puede un "deshacer" retirar esta sucesora? (TAR-013) Solo si sigue pendiente
+ * y nadie la ha tocado desde que nació: el sistema la crea con la misma marca
+ * de creación y de modificación, así que una modificación posterior —cambiarle
+ * el nombre, la fecha, el asignado— la delata.
+ *
+ * Deshacer retira lo que el propio sistema creó; nunca trabajo de otra persona.
+ */
+export function isRetirableSuccessor(successor: Task): boolean {
+  return !isDone(successor) && successor.updatedAt === successor.createdAt
 }
