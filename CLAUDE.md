@@ -2,9 +2,12 @@ Stack: Vite + React + TypeScript PWA on Cloudflare Workers · local-first, data
 in browser IndexedDB via Dexie, synced to Supabase (Postgres+RLS, Auth via
 Google SSO, Realtime) for signed-in users. Mobile-first UI. Use pnpm, never npm.
 
-Project principles (local-first, SQL in migrations only, testing gates,
-mobile-first, …) live in `docs/constitution.md`.
+Documentation model — read `docs/framework.md` before doing project work:
 
-Feature docs (spec / plan / tasks per feature) live in `specs/NNN-short-name/`.
-The feature currently in flight is `specs/019-push-notifications-server/`; read
-its `plan.md` for technologies, project structure and shell commands.
+- `docs/constitution.md` — project invariants. Nothing may violate them.
+- `docs/specs/*.md` — living specs: what the app is today, per domain, with
+  stable requirement IDs (`TAR-014`). Source of truth.
+- `changes/NNN-slug.md` — append-only record of what was asked and why.
+
+The framework is still a draft (`docs/framework.md`); its skills do not exist
+yet and `docs/specs/` is not seeded.
