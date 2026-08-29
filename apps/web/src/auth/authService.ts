@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js'
 import { liveQuery, type Observable } from 'dexie'
 
 import { adoptLocalTasks } from '../domain/adoption'
+import { survivesSignOut } from '../domain/localData'
 import { db } from '../data/db'
 import { supabase } from '../data/supabaseClient'
 
@@ -104,10 +105,14 @@ export async function signOut(opts: { force?: boolean } = {}): Promise<
 }
 
 async function clearLocalData(): Promise<void> {
-  await db.transaction('rw', db.tasks, db.outbox, db.meta, async () => {
+  await db.transaction('rw', db.tasks, db.comments, db.outbox, db.meta, async () => {
     await db.tasks.clear()
+    await db.comments.clear()
     await db.outbox.clear()
-    await db.meta.clear()
+    // Solo las preferencias de este dispositivo se quedan (AUT-005); la sesión
+    // y las cachés de lo que vive en el servidor se van.
+    const keys = await db.meta.toCollection().primaryKeys()
+    await db.meta.bulkDelete(keys.filter((key) => !survivesSignOut(key)))
   })
 }
 
