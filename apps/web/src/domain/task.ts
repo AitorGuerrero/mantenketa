@@ -88,13 +88,18 @@ export const NewTaskInputSchema = z.object({
     const trimmed = value.trim()
     return trimmed === '' ? null : trimmed
   }, z.string().nullable()),
-  // Margen de urgencia (feature 015): días ≥ 0; ausente / '' / no numérico ⇒
-  // null (sin urgencia). 0 ⇒ "urgente ya mismo" (sin fecha) o al vencer (fechada).
+  // Margen de urgencia (TAR-016): días enteros ≥ 0; ausente o '' ⇒ null (sin
+  // urgencia). 0 ⇒ "urgente ya mismo" (sin fecha) o al vencer (fechada). Un
+  // valor no interpretable como número se deja pasar sin convertir, para que el
+  // validador lo rechace en vez de silenciarlo como "sin margen".
   urgencyMargin: z.preprocess((value) => {
     if (value === '' || value === undefined || value === null) return null
     const n = typeof value === 'string' ? Number(value) : value
-    return typeof n === 'number' && Number.isFinite(n) ? n : null
-  }, z.number().int().min(0).nullable()),
+    return typeof n === 'number' && Number.isFinite(n) ? n : value
+  }, z.number({ error: 'El margen de urgencia debe ser un número de días' })
+    .int('El margen de urgencia debe ser un número entero de días')
+    .min(0, 'El margen de urgencia no puede ser negativo')
+    .nullable()),
   // Recurrencia (feature 009): ausente ⇒ null (tarea única)
   recurrence: z.preprocess(
     (value) => (value === undefined ? null : value),
