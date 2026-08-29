@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { parseNewTask } from './task'
+import { parseNewTask, ValidationError } from './task'
 
 describe('parseNewTask — validación de creación', () => {
   it('TAR-001: rechaza un nombre vacío', () => {
@@ -77,6 +77,22 @@ describe('parseNewTask — validación de creación', () => {
 
   it('TAR-016: rechaza un margen negativo', () => {
     expect(() => parseNewTask({ name: 'Tarea', urgencyMargin: -1 })).toThrow()
+  })
+
+  it('TAR-016: rechaza un margen no numérico en vez de tratarlo como sin margen', () => {
+    expect(() => parseNewTask({ name: 'Tarea', urgencyMargin: 'abc' })).toThrow(
+      ValidationError,
+    )
+    // el mensaje llega al usuario: nunca el texto por defecto del validador
+    expect(() => parseNewTask({ name: 'Tarea', urgencyMargin: 'abc' })).toThrow(
+      /margen de urgencia/,
+    )
+  })
+
+  it('TAR-016: rechaza un margen con decimales', () => {
+    expect(() => parseNewTask({ name: 'Tarea', urgencyMargin: 1.5 })).toThrow(
+      ValidationError,
+    )
   })
 
   it('TAR-004: sin grupo (ausente) → nucleusId null: la tarea es personal', () => {
